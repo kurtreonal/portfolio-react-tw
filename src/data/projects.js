@@ -1,6 +1,7 @@
 import apm from "../assets/apmcustoms.jpg";
 import echarting from "../assets/echarting.jpg";
 import quesys from "../assets/quesys.jpg";
+import floorplanAi from "../assets/floorplan-ai.jpg";
 import gym from "../assets/gymmanagement.jpg";
 import studentInfo from "../assets/studentinfo.jpg";
 import humss from "../assets/hummsArtMuseum.jpg";
@@ -24,14 +25,15 @@ export const FEATURED = [
     repo: GH + "apm-customs-website",
   },
   {
-    slug: "floorplan-annotator",
-    title: "Floorplan Annotator",
-    category: "AI tooling",
+    slug: "floorplan-ai",
+    title: "Floorplan AI",
+    category: "AI thesis system",
     year: 2026,
-    desc: "A tool for annotating legends and symbols across large batches of floorplans, made to prepare data for AI floorplan analysis.",
-    tags: ["JavaScript", "Annotation", "AI data"],
-    cover: "floorplan",
-    repo: GH + "ai-floorplan-legends-and-symbols-annotation-system",
+    desc: "Our thesis system for VED Electrical Services. Upload a floor plan, review what the AI detects, and get a synced 2D/3D electrical layout, wiring routes, a bill of materials and a cost estimate.",
+    tags: ["Python", "FastAPI", "React", "Three.js", "YOLO"],
+    image: floorplanAi,
+    live: "https://ai-floorplan-analysis.vercel.app",
+    repo: GH + "ai-floorplan-analysis",
   },
   {
     slug: "e-charting",
