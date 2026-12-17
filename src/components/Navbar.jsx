@@ -1,32 +1,177 @@
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useLenis } from "lenis/react";
+import RollingLink from "./fx/RollingLink";
+import { useLoaded } from "../providers/Loader";
+import { EASE_OUT, EASE_QUART } from "../lib/easing";
+import { useScrollTo } from "../lib/useScrollTo";
+import { NAV, NUMERALS, SITE, SOCIALS } from "../data/site";
 
-export default function Navbar({ darkMode, setDarkMode }) {
+/** Slides its child up from a mask once the preloader has gone. */
+function Reveal({ children, i = 0, className = "" }) {
+  const loaded = useLoaded();
   return (
-    <nav className="fixed w-full z-50 bg-black/80 backdrop-blur-lg border-b border-white/10 py-4 px-8">
-      <div className="container mx-auto flex justify-between items-center">
-        <div className="text-2xl font-bold bg-linear-to-r from-cyan-400 via-pink-500 to-green-400 bg-clip-text text-transparent animate-[textGradient_6s_linear_infinite]">
-          PORTFOLIO<span className="text-white"></span>
+    <span className={`-mx-3 block overflow-hidden px-3 ${className}`}>
+      <motion.span
+        className="block"
+        initial={{ y: "110%" }}
+        animate={{ y: loaded ? "0%" : "110%" }}
+        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.5 + i * 0.06 }}
+      >
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+const STAIR = ["ml-0", "ml-4", "ml-8", "ml-12"];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const scrollTo = useScrollTo();
+
+  return (
+    <>
+      <nav
+        className="fixed top-0 left-0 z-50 flex w-full items-start justify-between px-5 py-6 text-paper mix-blend-difference md:px-12 md:py-8 lg:px-16"
+        aria-label="Main"
+      >
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollTo(0);
+          }}
+          className="flex flex-col font-display text-lg leading-[0.85] font-semibold tracking-tight uppercase md:text-2xl"
+          aria-label={`${SITE.name}, back to top`}
+        >
+          <Reveal i={0}>{SITE.first}</Reveal>
+          <Reveal i={1}>{SITE.last}</Reveal>
+        </a>
+
+        <div className="hidden flex-col gap-1 font-mono text-[11px] tracking-wider uppercase md:flex">
+          {NAV.map((item, i) => (
+            <Reveal key={item.href} i={i + 2}>
+              <RollingLink href={item.href} prefix={NUMERALS[i]} className={STAIR[i]}>
+                {item.label}
+              </RollingLink>
+            </Reveal>
+          ))}
         </div>
-        <div className="flex items-center space-x-6">
-          <a href="#hero" className="hover:text-cyan-400 transition-colors">Home</a>
-          <a href="#about" className="hover:text-pink-500 transition-colors">About</a>
-          <a href="#projects" className="hover:text-green-400 transition-colors">Projects</a>
-          <a href="#contact" className="hover:text-purple-400 transition-colors">Contact</a>
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition"
+
+        <div className="hidden flex-col gap-1 font-mono text-[11px] tracking-wider uppercase lg:flex">
+          {SOCIALS.map((s, i) => (
+            <Reveal key={s.label} i={i + 3}>
+              <RollingLink href={s.href} prefix={NUMERALS[i]} className={STAIR[i]}>
+                {s.label}
+              </RollingLink>
+            </Reveal>
+          ))}
+        </div>
+
+        <div className="hidden w-[220px] flex-col items-end gap-1 text-right font-mono text-[11px] tracking-wider uppercase md:flex">
+          <Reveal i={4}>
+            <span className="flex items-center justify-end gap-2 opacity-60">
+              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent" /> Open to work
+            </span>
+          </Reveal>
+          <Reveal i={5}>
+            <RollingLink href={`mailto:${SITE.email}`}>{SITE.email}</RollingLink>
+          </Reveal>
+          <Reveal i={6}>
+            <RollingLink href="#contact">Start a project ↗</RollingLink>
+          </Reveal>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="relative z-[61] flex h-11 w-11 items-center justify-center md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          aria-label={open ? "Close menu" : "Open menu"}
+        >
+          <span
+            className={`absolute h-px w-6 bg-current transition-transform duration-500 ease-quart ${open ? "rotate-45" : "-translate-y-1"}`}
+          />
+          <span
+            className={`absolute h-px w-6 bg-current transition-transform duration-500 ease-quart ${open ? "-rotate-45" : "translate-y-1"}`}
+          />
+        </button>
+      </nav>
+
+      <MobileMenu open={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}
+
+function MobileMenu({ open, onClose }) {
+  const lenis = useLenis();
+  const scrollTo = useScrollTo();
+
+  useEffect(() => {
+    if (open) lenis?.stop();
+    else lenis?.start();
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, lenis, onClose]);
+
+  const go = (href) => (e) => {
+    e.preventDefault();
+    onClose();
+    setTimeout(() => scrollTo(href === "#home" ? 0 : href), 350);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          id="mobile-menu"
+          className="fixed inset-0 z-40 flex flex-col justify-between bg-ink px-5 pt-28 pb-8 text-paper md:hidden"
+          initial={{ clipPath: "circle(0% at 92% 6%)" }}
+          animate={{ clipPath: "circle(150% at 92% 6%)" }}
+          exit={{ clipPath: "circle(0% at 92% 6%)" }}
+          transition={{ duration: 0.8, ease: EASE_QUART }}
+        >
+          <ul className="flex flex-col gap-2">
+            {NAV.map((item, i) => (
+              <li key={item.href} className="overflow-hidden">
+                <motion.a
+                  href={item.href}
+                  onClick={go(item.href)}
+                  className="flex items-baseline gap-3 font-display text-5xl font-semibold tracking-tight uppercase"
+                  initial={{ y: "110%" }}
+                  animate={{ y: "0%" }}
+                  exit={{ y: "110%" }}
+                  transition={{ duration: 0.7, ease: EASE_OUT, delay: 0.15 + i * 0.06 }}
+                >
+                  <span className="font-serif text-xl italic">{NUMERALS[i]}</span>
+                  {item.label}
+                </motion.a>
+              </li>
+            ))}
+          </ul>
+          <motion.div
+            className="flex flex-col gap-4 font-mono text-xs tracking-wider uppercase"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.6, delay: 0.45 }}
           >
-            {darkMode ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20.354 15.354A9 9 0 018.646 3.646A9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-              </svg>
-            )}
-          </button>
-        </div>
-      </div>
-    </nav>
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
+              {SOCIALS.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
+                  {s.label} ↗
+                </a>
+              ))}
+            </div>
+            <a href={`mailto:${SITE.email}`} className="opacity-60">
+              {SITE.email}
+            </a>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

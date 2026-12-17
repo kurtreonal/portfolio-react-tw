@@ -1,98 +1,122 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { ParallaxProvider, Parallax } from 'react-scroll-parallax';
+import { useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+import SplitText from "./fx/SplitText";
+import FillButton from "./fx/FillButton";
+import RollingLink from "./fx/RollingLink";
+import { useLoaded } from "../providers/Loader";
+import { useScrollTo } from "../lib/useScrollTo";
+import { useLocalTime } from "../lib/useLocalTime";
+import { EASE_OUT, EASE_QUART } from "../lib/easing";
+import { SITE } from "../data/site";
+import portrait from "../assets/myimg2.jpg";
 
-export default function Hero({ darkMode }) {
-  const [theme, setTheme] = useState(darkMode);
+export default function Hero() {
+  const loaded = useLoaded();
+  const scrollTo = useScrollTo();
+  const time = useLocalTime(SITE.timeZone);
+  const ref = useRef(null);
+  const media = useRef(null);
 
-  useEffect(() => {
-    setTheme(darkMode);
-  }, [darkMode]);
+  // Headline drifts up and fades as the hero scrolls away.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const titleY = useTransform(scrollYProgress, [0, 1], ["0%", "-35%"]);
+  const titleOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0.15]);
+
+  // Portrait parallaxes inside its frame.
+  const { scrollYProgress: mediaProgress } = useScroll({ target: media, offset: ["start end", "end start"] });
+  const imgY = useTransform(mediaProgress, [0, 1], ["-12%", "12%"]);
 
   return (
-    //hero section
-    <ParallaxProvider>
-      <section id="hero" className={`min-h-screen flex items-center pt-24 px-8 transition-colors duration-300 ${
-          theme
-            ? "bg-linear-to-b from-gray-900 to-black"
-            : "bg-linear-to-b from-cyan-500 to-white"
-        }`}>
-        <div className="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <Parallax translateY={[-20, 20]} className="space-y-8">
-            <motion.div
-              initial={{ opacity: 0, y: 50 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <h1 className="text-5xl md:text-6xl font-bold leading-tight">
-                <br />Welcome! I am<br />
-                <span className={`bg-linear-to-r ${
-                  theme
-                    ? 'from-cyan-400 via-pink-500 to-green-400'
-                    : 'from-cyan-400 via-emerald-800 to-purple-800'} bg-clip-text text-transparent bg-size-[300%_300%] animate-[textGradient_8s_linear_infinite]`}>
-                  Kurt Pascua.
-                </span>
-              </h1>
-            </motion.div>
+    <section id="home" ref={ref} className="relative flex min-h-svh w-full flex-col overflow-hidden bg-paper pt-28 pb-12 text-ink md:pt-36" aria-labelledby="hero-heading">
+      <div className="flex w-full flex-col px-5 md:px-12 lg:px-16">
+        <motion.h1 id="hero-heading" style={{ y: titleY, opacity: titleOpacity }} className="relative">
+          <SplitText
+            text={"Developer.\nBuilder.\nGame maker."}
+            by="char"
+            play={loaded}
+            delay={0.25}
+            stagger={0.03}
+            className="block font-display text-[clamp(2.4rem,9.6vw,9.5rem)] leading-[1.02] font-semibold tracking-[-0.04em] uppercase"
+            lineClassName="[&:nth-child(2)]:pl-[12vw] [&:nth-child(3)]:pl-[4vw]"
+          />
+        </motion.h1>
 
-            <motion.p
-              className={`text-lg max-w-lg ${theme ? 'text-gray-300' : 'text-gray-600'}`}
+        <div className="mt-10 flex w-full flex-col gap-10 md:mt-16 md:flex-row md:items-end md:justify-between lg:mt-20">
+          <div className="order-2 flex flex-col md:order-1 md:max-w-[420px]">
+            <SplitText
+              as="p"
+              text="I'm Kurt, a developer from the Philippines building web systems people actually use, from patient charting to queue boards, and games when the lights go off."
+              play={loaded}
+              delay={0.9}
+              stagger={0.018}
+              className="text-lg leading-relaxed md:text-xl"
+            />
+            <motion.div
+              className="mt-10 flex items-center gap-6"
               initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: 0.4 }}
+              animate={loaded ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.9, ease: EASE_OUT, delay: 1.3 }}
             >
-              Crafting immersive digital experiences with cutting-edge tech. Focused on performance, design, and seamless functionality.
-            </motion.p>
-
-            <motion.div
-              className="flex space-x-4"
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, delay: 0.6 }}
-              viewport={{ once: true }}
-            >
-              <a href="#projects">
-              <button className={`px-6 py-3 rounded-lg font-medium transition-all ${
-                theme
-                  ? 'bg-linear-to-r from-cyan-400 to-pink-500 hover:shadow-lg hover:shadow-cyan-500/30'
-                  : 'bg-linear-to-r from-blue-600 to-green-600 text-white hover:shadow-lg hover:shadow-blue-500/30'
-                }`}>
-                View Projects
-              </button>
-              </a>
-              <a href="#contact">
-                <button className={`px-6 py-3 rounded-lg transition-all ${
-                  theme
-                    ? 'border border-white/20 hover:bg-white/10'
-                    : 'border border-gray hover:bg-gray-100 text-gray-900 hover:shadow-lg hover:shadow-gray-300'
-                }`}>
-                  Contact Me
-                </button>
-              </a>
+              <FillButton onClick={() => scrollTo("#work")}>View work</FillButton>
+              <RollingLink href="#contact" className="border-b border-ink pb-1 font-mono text-xs tracking-[0.2em] uppercase">
+                Let&apos;s talk
+              </RollingLink>
             </motion.div>
-          </Parallax>
+          </div>
 
-          <Parallax translateY={[20, -20]} className="relative">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8 }}
-              viewport={{ once: true }}
-              className={`rounded-2xl p-1 backdrop-blur-md transition-all ${
-                theme
-                  ? 'border border-white/10 bg-black/20'
-                  : 'border border-gray-200 bg-white/50 shadow-xl'
-              }`}
-            >
-              <img
-                src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&w=800&q=80"
-                alt="Developer Coding"
-                className="rounded-xl w-full h-auto"
+          <motion.div
+            ref={media}
+            className="relative order-1 aspect-[5/4] w-full md:order-2 md:w-[42vw] md:max-w-[620px] md:-mr-12 lg:-mr-16"
+            initial={{ clipPath: "inset(0 0 0 100%)" }}
+            animate={loaded ? { clipPath: "inset(0 0 0 0%)" } : {}}
+            transition={{ duration: 1.4, ease: EASE_QUART, delay: 0.55 }}
+            data-cursor="Hello"
+          >
+            <div className="absolute inset-0 overflow-hidden">
+              <motion.img
+                src={portrait}
+                alt="Portrait of Kurt Pascua"
+                className="absolute -top-[15%] left-0 h-[130%] w-full object-cover"
+                style={{ y: imgY }}
+                initial={{ scale: 1.25 }}
+                animate={loaded ? { scale: 1 } : {}}
+                transition={{ duration: 1.8, ease: EASE_QUART, delay: 0.55 }}
               />
-            </motion.div>
-          </Parallax>
+            </div>
+          </motion.div>
         </div>
-      </section>
-    </ParallaxProvider>
+
+        <motion.div
+          className="mt-16 grid grid-cols-2 gap-6 border-t border-ink/15 pt-6 font-mono text-[11px] tracking-wider uppercase md:mt-24 md:grid-cols-4"
+          initial={{ opacity: 0 }}
+          animate={loaded ? { opacity: 1 } : {}}
+          transition={{ duration: 1, delay: 1.5 }}
+        >
+          <div className="flex flex-col gap-1">
+            <span className="opacity-50">Focus</span>
+            <span>Web apps / Systems / Games</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="opacity-50">Based in</span>
+            <span>{SITE.location}</span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="opacity-50">Local time</span>
+            <span className="tabular-nums">
+              {time} · {SITE.gmt}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1 md:items-end">
+            <span className="opacity-50">Scroll</span>
+            <motion.span
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            >
+              ↓
+            </motion.span>
+          </div>
+        </motion.div>
+      </div>
+    </section>
   );
 }
