@@ -1,105 +1,104 @@
-import React, { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import myImg from '../assets/myimg2.jpg';
+import { motion } from "motion/react";
+import SplitText from "./fx/SplitText";
+import ScrollFillText from "./fx/ScrollFillText";
+import { EASE_OUT } from "../lib/easing";
 
-const About = ({ darkMode }) => {
-    const [theme, setTheme] = useState(darkMode);
-    const icon = myImg;
+const SKILLS = [
+  {
+    title: "Web development",
+    items: ["React & Tailwind CSS", "JavaScript", "HTML & CSS", "Responsive, animated interfaces"],
+  },
+  {
+    title: "Systems & data",
+    items: ["PHP", "MySQL & database design", "Records, queue & charting systems", "Dashboards & admin panels"],
+  },
+  {
+    title: "Games & beyond",
+    items: ["Godot & GDScript", "Ren'Py & Unity", "Java", "Python & AI tooling"],
+  },
+];
 
-  useEffect(() => {
-    setTheme(darkMode);
-  }, [darkMode]);
+const STATS = [
+  { value: "18", label: "Public repositories" },
+  { value: "03", label: "Live deployments" },
+  { value: "02", label: "Games in Godot" },
+];
 
-    return (
-		<section
-			id="about"
-			className={`min-h-screen flex items-center pt-2.5 px-2 transition-colors duration-300 ${
-          theme
-            ? "bg-black"
-            : "bg-white"
-        }`}
-		>
-    <div className='w-full max-w-7xl pb-6 px-4 mx-auto sm:px-8 mt-24'>
-      <motion.blockquote
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8 }}
-        viewport={{ once: true }}
-        className={`relative grid items-center md:grid-cols-3 rounded-xl ${
-          theme
-            ? "bg-gray-900 shadow-cyan-500/20"
-            : "bg-white shadow-xl"
-        }`}
-      >
-        <motion.img
-          initial={{ opacity: 0, x: -50 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
-          viewport={{ once: true }}
-          className="hidden object-cover w-full h-full rounded-l-xl md:block"
-          style={{ clipPath: "polygon(0 0%, 100% 0%, 75% 100%, 0% 100%)" }}
-          src={icon}
-          alt="Profile"
+export default function About() {
+  return (
+    <section id="about" className="relative w-full bg-paper py-28 text-ink md:py-40" aria-labelledby="about-heading">
+      <div className="mx-auto w-full max-w-[1500px] px-5 md:px-12 lg:px-16">
+        <ScrollFillText
+          text="I build web systems that people actually use, from patient charting to queue boards to client websites, and I make games when the lights go off. Clean interfaces, honest data, and motion that feels considered."
+          className="max-w-[1200px] font-display text-[clamp(1.5rem,3.6vw,3.3rem)] leading-[1.15] font-medium tracking-tight"
         />
 
-        <article className="relative p-6 md:p-8 md:col-span-2">
-          <svg
-            className={`absolute top-0 right-0 hidden w-24 h-24 -mt-12 -mr-12 md:block ${
-              theme ? "text-cyan-600" : "text-gray-900"
-            }`}
-            width="256"
-            height="256"
-            viewBox="0 0 256 256"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              d="M65.44 153.526V149.526H61.44H20.48C11.3675 149.526 4 142.163 4 133.105V51.4211C4 42.3628 11.3675 35 20.48 35H102.4C111.513 35 118.88 42.3628 118.88 51.4211V166.187C118.88 195.935 95.103 220.165 65.44 220.979V153.526ZM198.56 153.526V149.526H194.56H153.6C144.487 149.526 137.12 142.163 137.12 133.105V51.4211C137.12 42.3628 144.487 35 153.6 35H235.52C244.633 35 252 42.3628 252 51.4211V166.187C252 195.935 228.223 220.165 198.56 220.979V153.526Z"
-              stroke="currentColor"
-              strokeWidth="8"
-            />
-          </svg>
-
-          <div className="space-y-8">
-            <motion.p
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              viewport={{ once: true }}
-              className={`text-base sm:leading-relaxed md:text-2xl ${
-                theme ? "text-gray-300" : "text-gray-800"
-              }`}
-            >
-              Hi, I'm Kurt. I'm a passionate software developer with a strong focus on web development.
-              I specialize in building modern web applications using React, Tailwind CSS, and other technologies.
-              My goal is to create beautiful, functional, responsive, and user-friendly interfaces that provide powerful user experiences.
-              I'm also interested on creating games and stuff using Renpy and Unity.
-            </motion.p>
-
-            <motion.footer
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              viewport={{ once: true }}
-              className="flex items-center space-x-4 md:space-x-0"
-            >
-              <img
-                className="w-12 h-12 rounded-full md:hidden"
-                src={icon}
-                alt="Profile Mobile"
+        <div className="mt-28 flex flex-col justify-between gap-16 md:mt-40 lg:flex-row lg:gap-8">
+          <div className="relative w-full lg:w-[36%]">
+            <div className="flex flex-col lg:sticky lg:top-32">
+              <h2 id="about-heading" className="font-display text-[clamp(2.8rem,6vw,5.6rem)] leading-[0.9] font-semibold tracking-tighter uppercase">
+                <SplitText text={"Skill\nsets"} by="char" />
+              </h2>
+              <motion.div
+                className="mt-8 mb-10 flex h-2 w-full max-w-[320px] origin-left items-center bg-ink"
+                initial={{ scaleX: 0 }}
+                whileInView={{ scaleX: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.2, ease: EASE_OUT, delay: 0.2 }}
+              >
+                <span className="ml-auto h-3 w-3 translate-x-full rounded-full bg-accent" />
+              </motion.div>
+              <SplitText
+                as="p"
+                text="I work end to end: plan the data, design the interface, build it, and ship it. My background is PHP and MySQL systems; these days I'm pushing into React, motion and AI tooling."
+                stagger={0.015}
+                className="max-w-[360px] text-base leading-relaxed opacity-80 md:text-lg"
               />
-              <span className={`font-bold text-lg ${
-                theme ? "text-white" : "text-gray-800"
-              }`}>
-                -Kurt Pascua
-              </span>
-            </motion.footer>
+              <div className="mt-12 grid max-w-[420px] grid-cols-3 gap-4">
+                {STATS.map((s, i) => (
+                  <motion.div
+                    key={s.label}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.1 * i }}
+                    className="flex flex-col gap-1 border-t border-ink/20 pt-3"
+                  >
+                    <span className="font-display text-3xl font-semibold tracking-tight">{s.value}</span>
+                    <span className="font-mono text-[10px] tracking-wider uppercase opacity-60">{s.label}</span>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
           </div>
-        </article>
-      </motion.blockquote>
-    </div>
-</section>
-  );
-};
 
-export default About;
+          <div className="flex w-full flex-col gap-24 lg:w-[52%]">
+            {SKILLS.map((group) => (
+              <div key={group.title} className="flex flex-col">
+                <SplitText as="h3" text={group.title} by="char" stagger={0.02} className="mb-8 font-display text-3xl font-semibold tracking-tighter md:text-5xl" />
+                <ul>
+                  {group.items.map((item, i) => (
+                    <motion.li
+                      key={item}
+                      initial={{ opacity: 0, x: -24 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.6 }}
+                      transition={{ duration: 0.7, ease: EASE_OUT, delay: i * 0.07 }}
+                      className="group relative flex items-center overflow-hidden border-b border-ink/20 py-5 md:py-6"
+                    >
+                      <span className="absolute inset-0 origin-left scale-x-0 bg-ink transition-transform duration-500 ease-quart group-hover:scale-x-100" />
+                      <span className="relative flex-1 text-lg transition-all duration-500 ease-quart group-hover:translate-x-4 group-hover:text-paper md:text-xl">{item}</span>
+                      <span className="relative pr-4 font-mono text-xs opacity-60 transition-colors duration-500 group-hover:text-accent group-hover:opacity-100">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </motion.li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

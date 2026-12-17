@@ -1,0 +1,80 @@
+import apm from "../assets/apmcustoms.jpg";
+import echarting from "../assets/echarting.jpg";
+import quesys from "../assets/quesys.jpg";
+import gym from "../assets/gymmanagement.jpg";
+import studentInfo from "../assets/studentinfo.jpg";
+import humss from "../assets/hummsArtMuseum.jpg";
+
+const GH = "https://github.com/kurtreonal/";
+
+/**
+ * Featured work. `image` is a screenshot; projects without one get a generated
+ * cover (`cover` picks the motif) until real screenshots or clips are added.
+ */
+export const FEATURED = [
+  {
+    slug: "apm-customs",
+    title: "APM Customs",
+    category: "Client website",
+    year: 2026,
+    desc: "The public website for APM Customs Brokerage, a customs clearance and logistics firm running since 2011. Built as a fast static site with English, Chinese and Japanese versions.",
+    tags: ["HTML", "CSS", "JavaScript"],
+    image: apm,
+    live: "https://apmcb.com/",
+    repo: GH + "apm-customs-website",
+  },
+  {
+    slug: "floorplan-annotator",
+    title: "Floorplan Annotator",
+    category: "AI tooling",
+    year: 2026,
+    desc: "A tool for annotating legends and symbols across large batches of floorplans, made to prepare data for AI floorplan analysis.",
+    tags: ["JavaScript", "Annotation", "AI data"],
+    cover: "floorplan",
+    repo: GH + "ai-floorplan-legends-and-symbols-annotation-system",
+  },
+  {
+    slug: "e-charting",
+    title: "E-Charting",
+    category: "Healthcare system",
+    year: 2025,
+    desc: "A charting system for patients and nurses: create, manage and share patient charts digitally instead of on paper.",
+    tags: ["PHP", "MySQL", "HTML", "CSS"],
+    image: echarting,
+    repo: GH + "E-Charting",
+  },
+  {
+    slug: "a-promise-kept",
+    title: "A Promise Kept",
+    category: "Game in development",
+    year: 2026,
+    desc: "Unnamed Fantasy: A Promise Kept, a fantasy game I am building in the Godot engine.",
+    tags: ["Godot", "GDScript"],
+    cover: "fantasy",
+    repo: GH + "Unnamed-Fantasy-A-Promise-Kept",
+  },
+  {
+    slug: "queueing-system",
+    title: "Queueing System",
+    category: "Web app",
+    year: 2025,
+    desc: "A queueing system that manages the flow of students and cuts waiting times at service counters.",
+    tags: ["PHP", "MySQL", "HTML", "CSS"],
+    image: quesys,
+    live: "https://queueing-system-woad.vercel.app",
+    repo: GH + "Queueing-System",
+  },
+];
+
+/** The rest of the archive, shown as a hover list with a floating preview. */
+export const ARCHIVE = [
+  { title: "IoT Dashboard", category: "Dashboard", year: 2026, tech: "HTML · JS", cover: "iot", href: GH + "iot-dashboard" },
+  { title: "Accounting System", category: "Business system", year: 2026, tech: "PHP", cover: "ledger", href: GH + "accounting-system" },
+  { title: "Pascua", category: "Godot game", year: 2026, tech: "GDScript", cover: "fantasy", href: GH + "Pascua" },
+  { title: "Gym Management", category: "Membership & shop", year: 2025, tech: "PHP · MySQL", image: gym, href: GH + "gym_management" },
+  { title: "Student Information System", category: "Records system", year: 2025, tech: "PHP · MySQL", image: studentInfo, href: "https://student-information-management-syst-three.vercel.app" },
+  { title: "Art Gallery", category: "Desktop UI", year: 2025, tech: "Java", cover: "grid", href: GH + "Art-Gallery" },
+  { title: "Hospital Medical Center", category: "Website", year: 2024, tech: "HTML · CSS", cover: "grid", href: GH + "Hospital-Medical-Center" },
+  { title: "Memory Card Game", category: "Game", year: 2024, tech: "Java", cover: "cards", href: GH + "Memory-Card-Game" },
+  { title: "Humss Arts Museum", category: "Website", year: 2023, tech: "Web", image: humss, href: GH + "Humss-Arts-Museum" },
+];
