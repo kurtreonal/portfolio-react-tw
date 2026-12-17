@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MotionConfig } from "motion/react";
 import SmoothScroll from "./providers/SmoothScroll";
 import { LoadedContext } from "./providers/Loader";
+import { SectionWipeProvider } from "./providers/SectionWipe";
 import Preloader from "./components/Preloader";
 import Cursor from "./components/fx/Cursor";
 import Navbar from "./components/Navbar";
@@ -19,6 +20,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <SmoothScroll>
+        <SectionWipeProvider>
         <LoadedContext.Provider value={revealed}>
           {preloading && <Preloader onReveal={() => setRevealed(true)} onDone={() => setPreloading(false)} />}
           <Cursor />
@@ -32,6 +34,7 @@ export default function App() {
           </main>
           <Footer />
         </LoadedContext.Provider>
+        </SectionWipeProvider>
       </SmoothScroll>
     </MotionConfig>
   );

@@ -1,92 +1,88 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLenis } from "lenis/react";
+import { ArrowUpRight } from "lucide-react";
 import RollingLink from "./fx/RollingLink";
 import { useLoaded } from "../providers/Loader";
+import { useSectionWipe } from "../providers/SectionWipe";
 import { EASE_OUT, EASE_QUART } from "../lib/easing";
-import { useScrollTo } from "../lib/useScrollTo";
 import { NAV, NUMERALS, SITE, SOCIALS } from "../data/site";
 
-/** Slides its child up from a mask once the preloader has gone. */
-function Reveal({ children, i = 0, className = "" }) {
-  const loaded = useLoaded();
-  return (
-    <span className={`-mx-3 block overflow-hidden px-3 ${className}`}>
-      <motion.span
-        className="block"
-        initial={{ y: "110%" }}
-        animate={{ y: loaded ? "0%" : "110%" }}
-        transition={{ duration: 0.9, ease: EASE_OUT, delay: 0.5 + i * 0.06 }}
-      >
-        {children}
-      </motion.span>
-    </span>
-  );
-}
 
 const STAIR = ["ml-0", "ml-4", "ml-8", "ml-12"];
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
-  const scrollTo = useScrollTo();
+  const loaded = useLoaded();
+  const wipe = useSectionWipe();
 
   return (
     <>
-      <nav
-        className="fixed top-0 left-0 z-50 flex w-full items-start justify-between px-5 py-6 text-paper mix-blend-difference md:px-12 md:py-8 lg:px-16"
+      {/* Sits at the top of the hero and scrolls away with it. */}
+      <motion.nav
+        className="absolute top-0 left-0 z-50 flex w-full items-start justify-between px-5 py-6 font-mono text-[11px] tracking-[0.08em] text-ink uppercase md:px-12 md:py-8 lg:px-16"
         aria-label="Main"
+        initial={{ opacity: 0, y: -28 }}
+        animate={loaded ? { opacity: 1, y: 0 } : {}}
+        transition={{ duration: 1, ease: EASE_OUT, delay: 0.45 }}
       >
         <a
           href="#home"
           onClick={(e) => {
             e.preventDefault();
-            scrollTo(0);
+            wipe("#home");
           }}
-          className="flex flex-col font-display text-lg leading-[0.85] font-semibold tracking-tight uppercase md:text-2xl"
+          className="flex flex-col font-display text-lg leading-[0.85] font-semibold tracking-[-0.02em] uppercase md:text-2xl"
           aria-label={`${SITE.name}, back to top`}
         >
-          <Reveal i={0}>{SITE.first}</Reveal>
-          <Reveal i={1}>{SITE.last}</Reveal>
+          <span className="block">{SITE.first}</span>
+          <span className="block">{SITE.last}</span>
         </a>
 
-        <div className="hidden flex-col gap-1 font-mono text-[11px] tracking-wider uppercase md:flex">
+        <div className="hidden flex-col gap-1.5 md:flex">
           {NAV.map((item, i) => (
-            <Reveal key={item.href} i={i + 2}>
+            <span key={item.href} className="block">
               <RollingLink href={item.href} prefix={NUMERALS[i]} className={STAIR[i]}>
                 {item.label}
               </RollingLink>
-            </Reveal>
+            </span>
           ))}
         </div>
 
-        <div className="hidden flex-col gap-1 font-mono text-[11px] tracking-wider uppercase lg:flex">
+        <div className="hidden flex-col gap-1.5 lg:flex">
           {SOCIALS.map((s, i) => (
-            <Reveal key={s.label} i={i + 3}>
+            <span key={s.label} className="block">
               <RollingLink href={s.href} prefix={NUMERALS[i]} className={STAIR[i]}>
                 {s.label}
               </RollingLink>
-            </Reveal>
+            </span>
           ))}
         </div>
 
-        <div className="hidden w-[220px] flex-col items-end gap-1 text-right font-mono text-[11px] tracking-wider uppercase md:flex">
-          <Reveal i={4}>
-            <span className="flex items-center justify-end gap-2 opacity-60">
-              <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-accent" /> Open to work
+        <div className="hidden w-[220px] flex-col items-end gap-1.5 text-right md:flex">
+          <span className="block">
+            <span className="flex items-center justify-end gap-2 text-ink/65">
+              <span className="h-[7px] w-[7px] animate-pulse-dot rounded-full bg-accent" /> Open to work
             </span>
-          </Reveal>
-          <Reveal i={5}>
+          </span>
+          <span className="block">
             <RollingLink href={`mailto:${SITE.email}`}>{SITE.email}</RollingLink>
-          </Reveal>
-          <Reveal i={6}>
-            <RollingLink href="#contact">Start a project ↗</RollingLink>
-          </Reveal>
+          </span>
+          <span className="block">
+            <RollingLink href="#contact">
+              <span className="flex items-center gap-1.5">
+                Start a project <ArrowUpRight className="size-3" strokeWidth={2} aria-hidden="true" />
+              </span>
+            </RollingLink>
+          </span>
         </div>
+      </motion.nav>
 
-        <button
+      {/* The menu toggle stays reachable on small screens after the nav scrolls away. */}
+      <button
           type="button"
           onClick={() => setOpen((o) => !o)}
-          className="relative z-[61] flex h-11 w-11 items-center justify-center md:hidden"
+          className="fixed top-5 right-4 z-[61] flex h-11 w-11 items-center justify-center text-paper mix-blend-difference md:hidden"
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
@@ -98,7 +94,6 @@ export default function Navbar() {
             className={`absolute h-px w-6 bg-current transition-transform duration-500 ease-quart ${open ? "-rotate-45" : "translate-y-1"}`}
           />
         </button>
-      </nav>
 
       <MobileMenu open={open} onClose={() => setOpen(false)} />
     </>
@@ -107,7 +102,7 @@ export default function Navbar() {
 
 function MobileMenu({ open, onClose }) {
   const lenis = useLenis();
-  const scrollTo = useScrollTo();
+  const wipe = useSectionWipe();
 
   useEffect(() => {
     if (open) lenis?.stop();
@@ -120,7 +115,7 @@ function MobileMenu({ open, onClose }) {
   const go = (href) => (e) => {
     e.preventDefault();
     onClose();
-    setTimeout(() => scrollTo(href === "#home" ? 0 : href), 350);
+    setTimeout(() => wipe(href), 350);
   };
 
   return (
@@ -162,7 +157,9 @@ function MobileMenu({ open, onClose }) {
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {SOCIALS.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer">
-                  {s.label} ↗
+                  <span className="inline-flex items-center gap-1">
+                    {s.label} <ArrowUpRight className="size-3" aria-hidden="true" />
+                  </span>
                 </a>
               ))}
             </div>

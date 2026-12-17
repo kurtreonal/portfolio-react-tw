@@ -1,11 +1,14 @@
 import { useScrollTo } from "../../lib/useScrollTo";
+import { useSectionWipe } from "../../providers/SectionWipe";
 
 /**
  * Link whose label rolls: the visible copy slides up and an identical copy
- * slides in from below. In-page "#anchors" scroll smoothly through Lenis.
+ * slides in from below. In-page "#anchors" run the section wipe (or a smooth
+ * scroll outside the wipe provider).
  */
 export default function RollingLink({ href, children, prefix, className = "", onClick, ...rest }) {
   const scrollTo = useScrollTo();
+  const wipe = useSectionWipe();
   const isAnchor = href?.startsWith("#");
   const isExternal = /^https?:/.test(href ?? "");
 
@@ -13,7 +16,8 @@ export default function RollingLink({ href, children, prefix, className = "", on
     onClick?.(e);
     if (isAnchor && !e.defaultPrevented) {
       e.preventDefault();
-      scrollTo(href === "#home" ? 0 : href);
+      if (wipe) wipe(href);
+      else scrollTo(href === "#home" ? 0 : href);
     }
   };
 

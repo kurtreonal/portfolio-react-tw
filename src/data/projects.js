@@ -9,8 +9,8 @@ import humss from "../assets/hummsArtMuseum.jpg";
 const GH = "https://github.com/kurtreonal/";
 
 /**
- * Featured work. `image` is a screenshot; projects without one get a generated
- * cover (`cover` picks the motif) until real screenshots or clips are added.
+ * Featured work. `image` is a screenshot; a project without one shows a
+ * labelled picture slot until a real screenshot is added.
  */
 export const FEATURED = [
   {
@@ -32,6 +32,7 @@ export const FEATURED = [
     desc: "Our thesis system for VED Electrical Services. Upload a floor plan, review what the AI detects, and get a synced 2D/3D electrical layout, wiring routes, a bill of materials and a cost estimate.",
     tags: ["Python", "FastAPI", "React", "Three.js", "YOLO"],
     image: floorplanAi,
+    liveLabel: "Live demo",
     live: "https://ai-floorplan-analysis.vercel.app",
     repo: GH + "ai-floorplan-analysis",
   },
@@ -52,7 +53,7 @@ export const FEATURED = [
     year: 2026,
     desc: "Unnamed Fantasy: A Promise Kept, a fantasy game I am building in the Godot engine.",
     tags: ["Godot", "GDScript"],
-    cover: "fantasy",
+    placeholder: "A Promise Kept gameplay still",
     repo: GH + "Unnamed-Fantasy-A-Promise-Kept",
   },
   {
@@ -68,15 +69,18 @@ export const FEATURED = [
   },
 ];
 
-/** The rest of the archive, shown as a hover list with a floating preview. */
+/**
+ * The rest of the archive, shown as a hover list with a floating preview:
+ * the screenshot when there is one, otherwise a card naming the repository.
+ */
 export const ARCHIVE = [
-  { title: "IoT Dashboard", category: "Dashboard", year: 2026, tech: "HTML · JS", cover: "iot", href: GH + "iot-dashboard" },
-  { title: "Accounting System", category: "Business system", year: 2026, tech: "PHP", cover: "ledger", href: GH + "accounting-system" },
-  { title: "Pascua", category: "Godot game", year: 2026, tech: "GDScript", cover: "fantasy", href: GH + "Pascua" },
+  { title: "IoT Dashboard", category: "Dashboard", year: 2026, tech: "HTML · JS", href: GH + "iot-dashboard" },
+  { title: "Accounting System", category: "Business system", year: 2026, tech: "PHP", href: GH + "accounting-system" },
+  { title: "Pascua", category: "Godot game", year: 2026, tech: "GDScript", href: GH + "Pascua" },
   { title: "Gym Management", category: "Membership & shop", year: 2025, tech: "PHP · MySQL", image: gym, href: GH + "gym_management" },
-  { title: "Student Information System", category: "Records system", year: 2025, tech: "PHP · MySQL", image: studentInfo, href: "https://student-information-management-syst-three.vercel.app" },
-  { title: "Art Gallery", category: "Desktop UI", year: 2025, tech: "Java", cover: "grid", href: GH + "Art-Gallery" },
-  { title: "Hospital Medical Center", category: "Website", year: 2024, tech: "HTML · CSS", cover: "grid", href: GH + "Hospital-Medical-Center" },
-  { title: "Memory Card Game", category: "Game", year: 2024, tech: "Java", cover: "cards", href: GH + "Memory-Card-Game" },
+  { title: "Student Information System", category: "Records system", year: 2025, tech: "PHP · MySQL", image: studentInfo, repo: "Student_Information_Management_System", href: "https://student-information-management-syst-three.vercel.app" },
+  { title: "Art Gallery", category: "Desktop UI", year: 2025, tech: "Java", href: GH + "Art-Gallery" },
+  { title: "Hospital Medical Center", category: "Website", year: 2024, tech: "HTML · CSS", href: GH + "Hospital-Medical-Center" },
+  { title: "Memory Card Game", category: "Game", year: 2024, tech: "Java", href: GH + "Memory-Card-Game" },
   { title: "Humss Arts Museum", category: "Website", year: 2023, tech: "Web", image: humss, href: GH + "Humss-Arts-Museum" },
 ];
