@@ -1,13 +1,6 @@
-import { useLayoutEffect, useRef } from "react";
-import {
-  animate,
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { useEffect, useRef } from "react";
+import { motion, useMotionValue, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowUp } from "lucide-react";
 import Magnetic from "./fx/Magnetic";
 import RollingLink from "./fx/RollingLink";
 import { useScrollTo } from "../lib/useScrollTo";
@@ -16,225 +9,197 @@ import { useIsTouch } from "../lib/media";
 import { EASE_OUT } from "../lib/easing";
 import { NAV, NUMERALS, SITE, SOCIALS } from "../data/site";
 
-const GIANT = "KURT PASCUA";
-const LIFT = 0.22; // max lift as a fraction of letter height
-const REACH = 1.6; // influence radius in letter heights
+const GIANT = [..."KURT PASCUA"];
+const LIFT = 0.24; // max lift, as a fraction of the name band's height
+const REACH = 1.5; // influence radius, in band heights
 const OFF = -99999;
 
 /**
- * One letter of the giant name. It rises toward the cursor when the pointer
- * is near, then springs back down when the pointer moves away.
+ * One letter of the giant name. It rises into place as the footer scrolls in;
+ * near the pointer it lifts and its faint fill darkens to solid ink, then it
+ * springs back and fades when the pointer moves away.
  */
-function Letter({ char, mx, my }) {
+function Letter({ char, i, mx, my, band, rise, boxRef }) {
   const ref = useRef(null);
-  const box = useRef({ x: 0, y: 0, h: 1 });
+  const cx = useRef(0);
 
-  useLayoutEffect(() => {
+  // Horizontal centre of the letter within the name box (transforms only move it
+  // vertically). A passive effect, so the parent's box ref is attached by now.
+  useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const box = boxRef.current;
+    if (!el || !box) return;
     const measure = () => {
-      box.current = {
-        x: el.offsetLeft + el.offsetWidth / 2,
-        y: el.offsetTop + el.offsetHeight / 2,
-        h: el.offsetHeight || 1,
-      };
+      const r = el.getBoundingClientRect();
+      cx.current = r.left + r.width / 2 - box.getBoundingClientRect().left;
     };
     measure();
     const ro = new ResizeObserver(measure);
-    ro.observe(el);
+    ro.observe(box);
     return () => ro.disconnect();
-  }, []);
+  }, [boxRef]);
 
-  const target = useTransform(() => {
-    const { x, y, h } = box.current;
-    const d = Math.hypot(mx.get() - x, my.get() - y);
-    const f = Math.max(0, 1 - d / (h * REACH));
-    return -f * f * h * LIFT;
+  // Closeness to the pointer, 0 (far) to 1 (on the letter).
+  const near = useTransform([mx, my, band], ([x, y, h]) => {
+    const d = Math.hypot(x - cx.current, (y - h / 2) * 0.6);
+    return Math.max(0, 1 - d / ((h || 1) * REACH));
   });
-  const lift = useSpring(target, { stiffness: 220, damping: 18, mass: 0.6 });
+  const lift = useSpring(
+    useTransform([near, band], ([f, h]) => -(f ** 2) * h * LIFT),
+    { stiffness: 180, damping: 13, mass: 0.7 },
+  );
+  const soft = useSpring(near, { stiffness: 120, damping: 24 });
+  const color = useTransform(soft, (f) => {
+    const a = Math.min(1, Math.max(0, f) * 1.6);
+    return `rgba(20,20,20,${(0.09 + 0.91 * a * a * (3 - 2 * a)).toFixed(3)})`;
+  });
+  // Staggered rise: each letter starts a little later than the one before.
+  const y = useTransform(rise, [(10 + i * 4) / 100, (60 + i * 4) / 100], ["105%", "0%"]);
 
-  if (char === " ") return <span className="inline-block w-[0.32em]"> </span>;
+  if (char === " ") return <span className="inline-block w-[0.3em]" />;
   return (
-    <motion.span ref={ref} className="inline-block will-change-transform" style={{ y: lift }}>
-      {char}
+    <motion.span className="inline-block" style={{ y }}>
+      <motion.span ref={ref} className="inline-block will-change-transform" style={{ y: lift, color }}>
+        {char}
+      </motion.span>
     </motion.span>
   );
 }
 
-function GiantName({ mx, my, sx, sy, radius }) {
-  const mask = useMotionTemplate`radial-gradient(circle ${radius}px at ${sx}px ${sy}px, #000 0%, #000 40%, transparent 100%)`;
-  const letters = [...GIANT];
-  const text = "font-display text-[10.4vw] leading-[0.8] font-bold tracking-[-0.06em] whitespace-nowrap uppercase";
+function GiantName() {
+  const box = useRef(null);
+  const touch = useIsTouch();
+  const mx = useMotionValue(OFF);
+  const my = useMotionValue(OFF);
+  const band = useMotionValue(200);
+  const { scrollYProgress: rise } = useScroll({ target: box, offset: ["start end", "end end"] });
+
+  const onMove = (e) => {
+    if (touch) return;
+    const r = box.current.getBoundingClientRect();
+    band.set(r.height);
+    mx.set(e.clientX - r.left);
+    my.set(e.clientY - r.top);
+  };
+  const onLeave = () => {
+    mx.set(OFF);
+    my.set(OFF);
+  };
 
   return (
-    <>
-      {/* Outline layer */}
-      <div className={`${text} text-transparent`} style={{ WebkitTextStroke: "max(1px, 0.12vw) rgba(20,20,20,0.22)" }}>
-        {letters.map((c, i) => (
-          <Letter key={i} char={c} mx={mx} my={my} />
+    <div
+      ref={box}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+      aria-hidden="true"
+      className="relative mt-6 flex h-[15.5vw] cursor-crosshair justify-center overflow-hidden select-none"
+    >
+      <div className="relative h-fit translate-y-[18%] font-display text-[10.4vw] leading-[0.8] font-bold tracking-[-0.06em] whitespace-nowrap">
+        {GIANT.map((c, i) => (
+          <Letter key={i} char={c} i={i} mx={mx} my={my} band={band} rise={rise} boxRef={box} />
         ))}
       </div>
-      {/* Solid layer, revealed only inside the cursor spotlight */}
-      <motion.div
-        className={`${text} absolute inset-0 text-ink`}
-        style={{ WebkitMaskImage: mask, maskImage: mask }}
-      >
-        {letters.map((c, i) => (
-          <Letter key={i} char={c} mx={mx} my={my} />
-        ))}
-      </motion.div>
-    </>
+    </div>
   );
 }
 
 function Column({ label, children, i }) {
   return (
     <motion.div
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-3.5"
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
       transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.06 * i }}
     >
-      <span className="font-mono text-[10px] tracking-widest uppercase opacity-45">{label}</span>
+      <span className="font-mono text-[10px] tracking-[0.15em] text-ink/65 uppercase">{label}</span>
       {children}
     </motion.div>
   );
 }
 
 export default function Footer() {
-  const footerRef = useRef(null);
-  const nameRef = useRef(null);
   const scrollTo = useScrollTo();
   const time = useLocalTime(SITE.timeZone);
-  const touch = useIsTouch();
-
-  // Pointer position relative to the giant name.
-  const mx = useMotionValue(OFF);
-  const my = useMotionValue(OFF);
-  // Spotlight follows on a softer spring and grows in/out.
-  const sx = useSpring(mx, { stiffness: 260, damping: 30 });
-  const sy = useSpring(my, { stiffness: 260, damping: 30 });
-  const radius = useMotionValue(0);
-
-  // Curtain: footer content settles into place as the footer scrolls in.
-  const { scrollYProgress } = useScroll({ target: footerRef, offset: ["start end", "end end"] });
-  const contentY = useTransform(scrollYProgress, [0, 1], ["-18%", "0%"]);
-  const nameY = useTransform(scrollYProgress, [0, 1], ["45%", "18%"]);
-
-  const onMove = (e) => {
-    if (touch) return;
-    const r = nameRef.current.getBoundingClientRect();
-    const first = mx.get() === OFF;
-    mx.set(e.clientX - r.left);
-    my.set(e.clientY - r.top);
-    if (first) {
-      sx.jump(mx.get());
-      sy.jump(my.get());
-    }
-    if (radius.get() === 0 || radius.isAnimating?.() === false) animate(radius, 280, { duration: 0.6, ease: EASE_OUT });
-  };
-  const onLeave = () => {
-    animate(radius, 0, { duration: 0.6, ease: EASE_OUT }).then(() => {
-      mx.set(OFF);
-      my.set(OFF);
-    });
-    mx.set(OFF);
-    my.set(OFF);
-  };
 
   return (
-    <footer
-      ref={footerRef}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      className="relative z-20 -mt-16 flex w-full flex-col overflow-hidden rounded-t-[40px] bg-paper pt-24 text-ink shadow-[0_-20px_60px_rgba(0,0,0,0.25)] md:-mt-24 md:rounded-t-[80px] md:pt-32"
-    >
-      <motion.div style={{ y: contentY }} className="relative z-10 flex w-full flex-col px-5 md:px-12 lg:px-[8vw]">
-        <div className="mb-28 flex flex-col items-start justify-between gap-16 lg:mb-40 lg:flex-row lg:items-end">
-          <motion.h3
-            className="max-w-[640px] text-[clamp(2rem,4vw,3.6rem)] leading-[1.1] tracking-tight"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: EASE_OUT }}
-          >
-            Building digital things with care, <span className="font-serif italic opacity-60">one commit at a time.</span>
-          </motion.h3>
+    <footer className="relative z-20 -mt-16 flex w-full flex-col overflow-hidden rounded-t-[40px] bg-paper pt-24 text-ink shadow-[0_-20px_60px_rgba(0,0,0,0.25)] md:-mt-20 md:rounded-t-[80px] md:pt-[120px]">
+      <motion.div
+        className="mx-5 flex flex-wrap items-end justify-between gap-16 md:mx-[8vw]"
+        initial={{ opacity: 0, y: 64 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.3 }}
+        transition={{ duration: 1, ease: EASE_OUT }}
+      >
+        <h3 className="max-w-[620px] flex-[1_1_420px] text-[clamp(32px,3.8vw,54px)] leading-[1.1] tracking-[-0.025em]">
+          Building digital things with care, <span className="font-serif text-ink/65 italic">one commit at a time.</span>
+        </h3>
 
-          <div className="flex flex-row flex-wrap gap-x-14 gap-y-10 lg:gap-x-16">
-            <Column label="Navigation" i={0}>
-              <div className="flex flex-col gap-2 text-sm tracking-widest uppercase">
-                {NAV.map((n, i) => (
-                  <RollingLink key={n.href} href={n.href} prefix={NUMERALS[i]}>
-                    {n.label}
-                  </RollingLink>
-                ))}
-              </div>
-            </Column>
-            <Column label="Socials" i={1}>
-              <div className="flex flex-col gap-2 text-sm tracking-widest uppercase">
-                {SOCIALS.map((s, i) => (
-                  <RollingLink key={s.label} href={s.href} prefix={NUMERALS[i]} aria-label={`${s.label} profile`}>
-                    {s.label}
-                  </RollingLink>
-                ))}
-              </div>
-            </Column>
-            <Column label="Contact" i={2}>
-              <div className="flex flex-col gap-2">
-                <RollingLink href={`mailto:${SITE.email}`} className="text-sm tracking-wider">
-                  {SITE.email}
+        <div className="flex flex-wrap gap-x-14 gap-y-10">
+          <Column label="Navigation" i={0}>
+            <div className="flex flex-col gap-2 text-sm tracking-[0.12em] uppercase">
+              {NAV.map((n, i) => (
+                <RollingLink key={n.href} href={n.href} prefix={NUMERALS[i]}>
+                  {n.label}
                 </RollingLink>
-                <span className="max-w-[200px] font-mono text-[10px] leading-relaxed tracking-widest opacity-60">
-                  Got an idea? Let&apos;s bring it to life.
+              ))}
+            </div>
+          </Column>
+          <Column label="Socials" i={1}>
+            <div className="flex flex-col gap-2 text-sm tracking-[0.12em] uppercase">
+              {SOCIALS.map((s, i) => (
+                <RollingLink key={s.label} href={s.href} prefix={NUMERALS[i]} aria-label={`${s.label} profile`}>
+                  {s.label}
+                </RollingLink>
+              ))}
+            </div>
+          </Column>
+          <Column label="Contact" i={2}>
+            <RollingLink href={`mailto:${SITE.email}`} className="text-sm">
+              {SITE.email}
+            </RollingLink>
+            <span className="max-w-[190px] font-mono text-[10px] leading-[1.6] tracking-[0.08em] text-ink/65">
+              Got an idea? Let&apos;s bring it to life.
+            </span>
+          </Column>
+          <Column label="Local time" i={3}>
+            <span className="text-sm font-medium">{SITE.location}</span>
+            <span className="font-mono text-[11px] text-ink/80 tabular-nums">
+              {time} · {SITE.gmt}
+            </span>
+          </Column>
+          <Column label="Return" i={4}>
+            <Magnetic strength={0.4}>
+              <button
+                type="button"
+                onClick={() => scrollTo(0, { duration: 2.2 })}
+                className="group flex items-center gap-3 text-sm tracking-[0.12em] uppercase"
+                aria-label="Scroll back to top"
+              >
+                Top
+                <span className="flex size-11 items-center justify-center rounded-full border border-ink/30 transition-[transform,background-color,color] duration-400 ease-out-cubic group-hover:-translate-y-1 group-hover:bg-ink group-hover:text-paper">
+                  <ArrowUp className="size-4" strokeWidth={2} aria-hidden="true" />
                 </span>
-              </div>
-            </Column>
-            <Column label="Local time" i={3}>
-              <div className="flex flex-col gap-1">
-                <span className="text-sm font-medium">{SITE.location}</span>
-                <span className="font-mono text-[11px] tabular-nums opacity-70">
-                  {time} · {SITE.gmt}
-                </span>
-              </div>
-            </Column>
-            <Column label="Return" i={4}>
-              <Magnetic strength={0.4}>
-                <button
-                  type="button"
-                  onClick={() => scrollTo(0, { duration: 2.2 })}
-                  className="group flex items-center gap-3 text-sm tracking-widest uppercase"
-                  aria-label="Scroll back to top"
-                >
-                  Top
-                  <span className="relative flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-ink/30 transition-colors duration-300 group-hover:border-ink group-hover:bg-ink group-hover:text-paper">
-                    <span className="transition-transform duration-500 ease-quart group-hover:-translate-y-[150%]">↑</span>
-                    <span className="absolute translate-y-[150%] transition-transform duration-500 ease-quart group-hover:translate-y-0">↑</span>
-                  </span>
-                </button>
-              </Magnetic>
-            </Column>
-          </div>
-        </div>
-
-        <div className="flex flex-col items-center justify-between gap-4 border-t border-ink/15 py-6 font-mono text-[10px] tracking-widest uppercase md:flex-row md:text-xs">
-          <span className="opacity-60">© {new Date().getFullYear()} {SITE.name}</span>
-          <RollingLink href={`mailto:${SITE.email}`} className="opacity-60 transition-opacity hover:opacity-100">
-            Say hello
-          </RollingLink>
-          <RollingLink href="https://github.com/kurtreonal/portfolio-react-tw" className="opacity-60 transition-opacity hover:opacity-100">
-            Source code
-          </RollingLink>
-          <span className="opacity-60">Designed &amp; built by {SITE.name}</span>
+              </button>
+            </Magnetic>
+          </Column>
         </div>
       </motion.div>
 
-      <div className="relative z-0 mt-6 flex h-[15vw] w-full justify-center overflow-hidden md:mt-10" aria-hidden="true">
-        <motion.div ref={nameRef} style={{ y: nameY }} className="relative h-fit select-none">
-          <GiantName mx={mx} my={my} sx={sx} sy={sy} radius={radius} />
-        </motion.div>
+      <div className="mx-5 mt-[120px] flex flex-col items-center justify-between gap-4 border-t border-ink/15 py-6 font-mono text-[11px] tracking-[0.15em] text-ink/65 uppercase md:mx-[8vw] md:flex-row">
+        <span>
+          © {new Date().getFullYear()} {SITE.name}
+        </span>
+        <RollingLink href={`mailto:${SITE.email}`} className="transition-colors hover:text-ink">
+          Say hello
+        </RollingLink>
+        <RollingLink href="https://github.com/kurtreonal/portfolio-react-tw" className="transition-colors hover:text-ink">
+          Source code
+        </RollingLink>
+        <span>Designed &amp; built by {SITE.name}</span>
       </div>
+
+      <GiantName />
     </footer>
   );
 }

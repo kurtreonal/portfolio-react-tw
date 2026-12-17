@@ -1,43 +1,20 @@
-import { useEffect, useState } from "react";
-import { motion } from "motion/react";
+import { useEffect } from "react";
 import { useLenis } from "lenis/react";
-import { EASE_QUART } from "../lib/easing";
 import { usePrefersReducedMotion } from "../lib/media";
 import { SITE } from "../data/site";
 
-const STOPS = [0, 7, 23, 41, 58, 74, 89, 100];
-const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-
-/** One digit as a vertical strip of 0–9 that rolls to the current value. */
-function DigitRoller({ digit, hidden }) {
-  return (
-    <span className="relative flex h-[1em] w-[0.62em] overflow-hidden leading-none">
-      <motion.span
-        className="flex flex-col"
-        initial={false}
-        animate={{ y: hidden ? "1em" : `${-Number(digit)}em` }}
-        transition={{ duration: 0.45, ease: EASE_QUART }}
-      >
-        {DIGITS.map((d) => (
-          <span key={d} className="flex h-[1em] items-center justify-center">
-            {d}
-          </span>
-        ))}
-      </motion.span>
-    </span>
-  );
-}
+const STRIP = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"];
+const REVEAL_AT = 2640; // ms: the panel starts lifting (80% of its 3.3s run)
+const DONE_AT = 3300; // ms: the panel is gone
 
 /**
- * Full-screen intro: a rolling-digit counter travels down the right edge as it
- * counts to 100, then the panel slides up and away.
+ * Full-screen intro. A 00→100 counter climbs from the bottom-right corner to
+ * the top while its digits roll (the ones digit spins ten times for every step
+ * of the tens), then the panel lifts away. All timing lives in index.css.
  */
 export default function Preloader({ onReveal, onDone }) {
   const lenis = useLenis();
   const reduced = usePrefersReducedMotion();
-  const [step, setStep] = useState(0);
-  const [leaving, setLeaving] = useState(false);
-  const value = STOPS[step];
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -50,57 +27,44 @@ export default function Preloader({ onReveal, onDone }) {
   }, [lenis]);
 
   useEffect(() => {
-    const wait = reduced ? 60 : step === 0 ? 500 : 280 + Math.random() * 220;
-    const id = setTimeout(() => {
-      if (step < STOPS.length - 1) setStep(step + 1);
-      else {
-        setLeaving(true);
-        onReveal?.();
-      }
-    }, wait);
-    return () => clearTimeout(id);
-  }, [step, reduced, onReveal]);
-
-  const padded = String(value).padStart(3, " ");
-  const progress = value / 100;
+    const reveal = setTimeout(() => onReveal?.(), reduced ? 0 : REVEAL_AT);
+    const done = setTimeout(() => onDone?.(), reduced ? 0 : DONE_AT);
+    return () => {
+      clearTimeout(reveal);
+      clearTimeout(done);
+    };
+  }, [reduced, onReveal, onDone]);
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[10000] overflow-hidden bg-ink text-paper"
-      initial={{ y: "0%" }}
-      animate={{ y: leaving ? "-100%" : "0%" }}
-      transition={{ duration: 1.2, ease: EASE_QUART, delay: leaving ? 0.15 : 0 }}
-      onAnimationComplete={() => leaving && onDone?.()}
-      aria-live="polite"
-      aria-label={`Loading ${value}%`}
+    <div
+      className="pre pointer-events-none fixed inset-0 z-[10000] bg-ink text-paper [--pre-pad:24px] md:[--pre-pad:28px]"
+      role="status"
+      aria-label="Loading"
     >
-      <div className="absolute top-0 left-0 flex flex-col p-6 font-mono text-[10px] tracking-[0.2em] uppercase sm:p-8 md:p-12 md:text-xs">
+      <div className="pre-tag absolute top-[var(--pre-pad)] left-5 flex flex-col gap-1 font-mono text-[11px] tracking-[0.15em] uppercase md:left-16">
         <span>{SITE.name}</span>
-        <span className="opacity-50">Portfolio ©{new Date().getFullYear()}</span>
+        <span className="text-paper/55">Portfolio ©{new Date().getFullYear()}</span>
       </div>
 
-      <div className="absolute bottom-0 left-0 hidden p-6 font-mono text-[10px] tracking-[0.2em] uppercase opacity-50 sm:block sm:p-8 md:p-12 md:text-xs">
-        Developer · Builder · Game maker
-      </div>
-
-      <motion.div
-        className="absolute right-0 flex px-6 py-6 font-display text-[22vw] leading-none font-medium tracking-tighter tabular-nums sm:px-8 md:px-12 md:py-10 md:text-[11vw]"
-        initial={false}
-        animate={{ top: `${progress * 100}%`, y: `${-progress * 100}%` }}
-        transition={{ duration: 0.45, ease: EASE_QUART }}
+      <div
+        className="pre-num absolute right-5 bottom-[var(--pre-pad)] flex font-display text-[clamp(80px,10vw,150px)] leading-none font-semibold tracking-[-0.04em] md:right-16"
+        aria-hidden="true"
       >
-        {[...padded].map((d, i) => (
-          <DigitRoller key={i} digit={d === " " ? 0 : d} hidden={d === " "} />
+        <span className="pre-digit pre-hund">
+          <span className="flex flex-col">
+            <span className="block h-[1em]">1</span>
+          </span>
+        </span>
+        {["pre-tens", "pre-ones"].map((roll) => (
+          <span key={roll} className="pre-digit w-[0.72em]">
+            <span className={`pre-strip ${roll}`}>
+              {STRIP.map((d, i) => (
+                <span key={i}>{d}</span>
+              ))}
+            </span>
+          </span>
         ))}
-        <span className="ml-2 self-start pt-[0.1em] font-mono text-[0.18em] tracking-normal opacity-60">%</span>
-      </motion.div>
-
-      <motion.div
-        className="absolute bottom-0 left-0 h-[3px] bg-accent"
-        initial={false}
-        animate={{ width: `${value}%` }}
-        transition={{ duration: 0.45, ease: EASE_QUART }}
-      />
-    </motion.div>
+      </div>
+    </div>
   );
 }
