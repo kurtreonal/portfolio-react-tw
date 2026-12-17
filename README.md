@@ -8,7 +8,7 @@
 A motion-driven, editorial portfolio built with React, Tailwind CSS and Motion.</p>
 
 <p>
-  <a href="https://kurtreonal.github.io/portfolio-react-tw"><img src="https://img.shields.io/badge/Live_site-ff4d1a?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Live site" /></a>
+  <a href="https://portfolio-react-tw.vercel.app"><img src="https://img.shields.io/badge/Live_site-ff4d1a?style=for-the-badge&logo=vercel&logoColor=white" alt="Live site" /></a>
   <a href="https://github.com/kurtreonal"><img src="https://img.shields.io/badge/GitHub-141414?style=for-the-badge&logo=github&logoColor=white" alt="GitHub" /></a>
   <a href="https://www.linkedin.com/in/kurt-pascua-2b4b25221/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>
   <a href="mailto:kurtreonal26@gmail.com"><img src="https://img.shields.io/badge/Email-edeae4?style=for-the-badge&logo=gmail&logoColor=141414" alt="Email" /></a>
@@ -167,7 +167,7 @@ The site is designed around considered motion: every section has its own entranc
 | **Scrolling** | [Lenis](https://lenis.darkroom.engineering) smooth scroll |
 | **Icons** | [Lucide](https://lucide.dev) and [Simple Icons](https://simpleicons.org) |
 | **Fonts** | Self-hosted with Fontsource: Unbounded, Inter Tight, Instrument Serif, JetBrains Mono |
-| **Hosting** | GitHub Pages (`npm run deploy`) and Vercel previews |
+| **Hosting** | [Vercel](https://portfolio-react-tw.vercel.app): production deploys from `main`, with a preview for every pull request. GitHub Pages is also set up (`npm run deploy`) |
 
 ## 🚀 Getting started
 
